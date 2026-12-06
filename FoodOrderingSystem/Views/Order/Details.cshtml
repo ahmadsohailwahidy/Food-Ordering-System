@@ -1,0 +1,296 @@
+﻿@using FoodOrderingSystem.Services
+@using static FoodOrderingSystem.Services.OrderService
+@model OrderDetailsDto
+
+@{
+    ViewData["Title"] = "جزئیات سفارش";
+    var statusHistory = ViewBag.StatusHistory as List<OrderStatusLogDto> ?? new List<OrderStatusLogDto>();
+    var calculatedTotal = (decimal)ViewBag.CalculatedTotal;
+}
+
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-action="Index">سفارشات</a>
+            </li>
+            <li class="breadcrumb-item active">سفارش #@Model.OrderId</li>
+        </ol>
+    </nav>
+
+    <!-- پیام‌ها -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- ستون راست: اطلاعات سفارش -->
+        <div class="col-md-8">
+            <!-- هدر سفارش -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-receipt"></i> سفارش #@Model.OrderId
+                        <span class="badge bg-light text-dark float-end">@Model.Status</span>
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p>
+                                <i class="bi bi-calendar"></i>
+                                <strong>تاریخ:</strong> @Model.OrderDate.ToString("yyyy-MM-dd HH:mm")
+                            </p>
+                            <p>
+                                <i class="bi bi-geo-alt-fill"></i>
+                                <strong>آدرس تحویل:</strong><br>
+                                <small>@Model.DeliveryAddress</small>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            @if (Model.EstimatedDeliveryTime.HasValue)
+                            {
+                                <p>
+                                    <i class="bi bi-clock"></i>
+                                    <strong>زمان تحویل:</strong> @Model.EstimatedDeliveryTime.Value.ToString("HH:mm")
+                                </p>
+                            }
+                            <p>
+                                <i class="bi bi-cash-stack"></i>
+                                <strong>مبلغ کل:</strong>
+                                <span class="h5 text-success">@Model.TotalAmount.ToString("N2") AFN</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- اطلاعات مشتری -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-circle"></i> اطلاعات مشتری
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>نام:</strong> @Model.CustomerName</p>
+                    <p><strong>ایمیل:</strong> @Model.CustomerEmail</p>
+                    <p><strong>تلفن:</strong> @Model.CustomerPhone</p>
+                    <p>
+                        <strong>امتیاز وفاداری:</strong>
+                        <span class="badge bg-warning text-dark">🏆 @Model.LoyaltyPoints</span>
+                        <br>
+                        <small class="text-muted">
+                            <i class="bi bi-cpu"></i> Trigger: <code>trg_UpdateLoyaltyPoints</code> این امتیاز را خودکار اضافه کرد
+                        </small>
+                    </p>
+                </div>
+            </div>
+
+            <!-- اطلاعات رستوران -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-shop"></i> اطلاعات رستوران
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>نام:</strong> @Model.RestaurantName</p>
+                    <p><strong>تلفن:</strong> @Model.RestaurantPhone</p>
+                    <a asp-controller="Restaurant" asp-action="Details" asp-route-id="@Model.RestaurantId"
+                       class="btn btn-sm btn-success">
+                        <i class="bi bi-eye"></i> مشاهده رستوران
+                    </a>
+                </div>
+            </div>
+
+            <!-- اطلاعات پیک -->
+            @if (!string.IsNullOrEmpty(Model.DeliveryPersonName))
+            {
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-warning">
+                        <h5 class="mb-0">
+                            <i class="bi bi-bicycle"></i> اطلاعات پیک
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>نام:</strong> @Model.DeliveryPersonName</p>
+                        <p><strong>وسیله:</strong> @Model.VehicleType</p>
+                        <p>
+                            <strong>امتیاز:</strong>
+                            <span class="text-warning">
+                                @for (int i = 0; i < Math.Floor(Model.DeliveryRating ?? 0); i++)
+                                {
+                                    <i class="bi bi-star-fill"></i>
+                                }
+                            </span>
+                            (@Model.DeliveryRating?.ToString("N1"))
+                        </p>
+                    </div>
+                </div>
+            }
+
+            <!-- آیتم‌های سفارش -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-basket"></i> آیتم‌های سفارش
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>غذا</th>
+                                <th>تعداد</th>
+                                <th>قیمت واحد</th>
+                                <th>جمع</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>@item.FoodName</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@item.Price.ToString("N2") AFN</td>
+                                    <td><strong>@((item.Quantity * item.Price).ToString("N2")) AFN</strong></td>
+                                </tr>
+                                @if (!string.IsNullOrEmpty(item.SpecialInstructions))
+                                {
+                                    <tr>
+                                        <td colspan="4">
+                                            <small class="text-muted">
+                                                <i class="bi bi-chat-square-text"></i> @item.SpecialInstructions
+                                            </small>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot class="table-secondary">
+                            <tr>
+                                <th colspan="3">جمع کل:</th>
+                                <th>@Model.TotalAmount.ToString("N2") AFN</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <!-- Stored Function Result -->
+                    <div class="alert alert-light border mt-3">
+                        <h6>
+                            <i class="bi bi-cpu"></i> Stored Function: <code>fn_CalculateOrderTotal</code>
+                        </h6>
+                        <p class="mb-0">
+                            محاسبه شده: <strong class="text-primary">@calculatedTotal.ToString("N2") AFN</strong>
+                            @if (calculatedTotal == Model.TotalAmount)
+                            {
+                                <span class="badge bg-success">✓ مطابقت دارد</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">✗ عدم تطابق</span>
+                            }
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ستون چپ: عملیات و تاریخچه -->
+        <div class="col-md-4">
+            <!-- عملیات -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-gear"></i> عملیات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Status == "Pending" && string.IsNullOrEmpty(Model.DeliveryPersonName))
+                    {
+                        <form asp-action="AssignDelivery" method="post" class="mb-2">
+                            <input type="hidden" name="orderId" value="@Model.OrderId" />
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-person-plus"></i> اختصاص پیک
+                                <br><small>(sp_AssignDelivery)</small>
+                            </button>
+                        </form>
+                    }
+
+                    @if (Model.Status != "Delivered" && Model.Status != "Cancelled")
+                    {
+                        <form asp-action="Cancel" method="post"
+                              onsubmit="return confirm('آیا مطمئن هستید؟')">
+                            <input type="hidden" name="orderId" value="@Model.OrderId" />
+                            <button type="submit" class="btn btn-danger w-100">
+                                <i class="bi bi-x-circle"></i> لغو سفارش
+                                <br><small>(sp_CancelOrder)</small>
+                            </button>
+                        </form>
+                    }
+
+                    <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
+                        <i class="bi bi-arrow-left"></i> بازگشت
+                    </a>
+                </div>
+            </div>
+
+            <!-- تاریخچه وضعیت (Trigger Result) -->
+            <div class="card shadow">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history"></i> تاریخچه وضعیت
+                    </h5>
+                    <small>
+                        <i class="bi bi-cpu"></i> Trigger: <code>trg_LogOrderStatusChange</code>
+                    </small>
+                </div>
+                <div class="card-body">
+                    @if (statusHistory.Count == 0)
+                    {
+                        <p class="text-muted">هنوز تغییری ثبت نشده است.</p>
+                    }
+                    else
+                    {
+                        <div class="timeline">
+                            @foreach (var log in statusHistory)
+                            {
+                                <div class="mb-3 pb-3 border-bottom">
+                                    <small class="text-muted">
+                                        @log.ChangedAt.ToString("yyyy-MM-dd HH:mm:ss")
+                                    </small>
+                                    <p class="mb-0">
+                                        @if (string.IsNullOrEmpty(log.OldStatus))
+                                        {
+                                            <span class="badge bg-success">ایجاد شد</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@log.OldStatus</span>
+                                            <i class="bi bi-arrow-right"></i>
+                                        }
+                                        <span class="badge bg-primary">@log.NewStatus</span>
+                                    </p>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,186 @@
+﻿@{
+    ViewData["Title"] = "Execution Plan";
+    var query = ViewBag.Query as string ?? "";
+    var planJson = ViewBag.PlanJson as string ?? "";
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-action="Index">Performance</a>
+            </li>
+            <li class="breadcrumb-item active">Execution Plan</li>
+        </ol>
+    </nav>
+
+    <h2>
+        <i class="bi bi-diagram-3"></i> Execution Plan Analysis
+    </h2>
+    <p class="text-muted">
+        <strong>Requirement 7:</strong> توضیح Execution Plan یک Query
+    </p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i> @ViewBag.Error
+        </div>
+    }
+
+    <!-- Query مورد تحلیل -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-code-square"></i> Query مورد تحلیل
+            </h5>
+        </div>
+        <div class="card-body">
+            <pre class="bg-light p-3 rounded"><code>@query</code></pre>
+            <p class="mb-0">
+                <strong>توضیح:</strong> این query سفارشات یک مشتری را با JOIN به جداول
+                Customer, User و Restaurant استخراج می‌کند.
+            </p>
+        </div>
+    </div>
+
+    <!-- توضیحات Execution Plan -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-book"></i> توضیح Execution Plan
+            </h5>
+        </div>
+        <div class="card-body">
+            <h6>📚 چطور Execution Plan رو بخونیم:</h6>
+
+            <div class="alert alert-info">
+                <h6>1️⃣ Node Types (انواع عملیات):</h6>
+                <ul class="mb-0">
+                    <li><strong>Seq Scan:</strong> خواندن کل جدول از دیسک (بدون Index)</li>
+                    <li><strong>Index Scan:</strong> استفاده از Index برای پیدا کردن رکوردها (سریع‌تر)</li>
+                    <li><strong>Hash Join:</strong> JOIN با استفاده از Hash Table</li>
+                    <li><strong>Nested Loop:</strong> JOIN با حلقه تو در تو</li>
+                    <li><strong>Sort:</strong> مرتب‌سازی نتایج</li>
+                </ul>
+            </div>
+
+            <div class="alert alert-warning">
+                <h6>2️⃣ Cost (هزینه):</h6>
+                <p class="mb-0">
+                    <code>cost=START_COST..TOTAL_COST</code><br>
+                    مثال: <code>cost=0.00..45.23</code><br>
+                    - <strong>START_COST:</strong> هزینه تا رسیدن به اولین رکورد<br>
+                    - <strong>TOTAL_COST:</strong> هزینه کل برای تمام رکوردها<br>
+                    💡 عدد کوچک‌تر = بهتر
+                </p>
+            </div>
+
+            <div class="alert alert-secondary">
+                <h6>3️⃣ Rows (تعداد رکوردها):</h6>
+                <p class="mb-0">
+                    <code>rows=100</code> → تعداد رکوردهای تخمینی که این مرحله بازمی‌گرداند<br>
+                    اگر actual rows خیلی با estimated rows فرق داشته باشه = آمار جدول قدیمی است
+                </p>
+            </div>
+
+            <div class="alert alert-light border">
+                <h6>4️⃣ Actual Time (زمان واقعی):</h6>
+                <p class="mb-0">
+                    فقط با <code>EXPLAIN ANALYZE</code> نمایش داده می‌شود<br>
+                    <code>actual time=0.123..5.456</code> (به میلی‌ثانیه)<br>
+                    - اولی: زمان تا اولین رکورد<br>
+                    - دومی: زمان تا آخرین رکورد
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- مثال Execution Plan -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-cpu"></i> نمونه Execution Plan (تفسیر شده)
+            </h5>
+        </div>
+        <div class="card-body">
+            <pre class="bg-light p-3 rounded" style="font-size: 0.9em;">
+<strong>مراحل اجرا (از پایین به بالا):</strong>
+
+1️⃣ <span class="text-primary">Seq Scan on Orders o</span>
+   - عملیات: خواندن جدول Orders
+   - Cost: 0.00..42.50
+   - Rows: ~10
+   - Filter: customer_id = 1
+   ⏱️ زمان: 0.05ms
+   📝 توضیح: PostgreSQL کل جدول Orders را می‌خواند و 
+            فقط رکوردهایی با customer_id=1 را برمی‌گرداند
+
+2️⃣ <span class="text-success">Index Scan on Customer c</span>
+   - عملیات: استفاده از Primary Key Index
+   - Cost: 0.28..8.29
+   - Rows: 1
+   ⏱️ زمان: 0.02ms (خیلی سریع!)
+   📝 توضیح: با استفاده از Index، مستقیماً مشتری مورد نظر را پیدا می‌کند
+
+3️⃣ <span class="text-info">Hash Join</span>
+   - عملیات: JOIN کردن Orders با Customer
+   - Cost: 52.50..156.25
+   - Rows: ~10
+   ⏱️ زمان: 0.15ms
+   📝 توضیح: یک Hash Table از Customer می‌سازد و با Orders JOIN می‌کند
+
+4️⃣ <span class="text-warning">Sort</span>
+   - عملیات: مرتب‌سازی بر اساس order_date
+   - Cost: 156.25..158.75
+   - Method: quicksort
+   - Memory: 25kB
+   ⏱️ زمان: 0.08ms
+   📝 توضیح: نتایج را بر اساس تاریخ سفارش مرتب می‌کند
+
+<strong>⏱️ زمان کل اجرا:</strong> ~0.30ms
+<strong>💾 حافظه استفاده شده:</strong> 25kB
+<strong>📊 تعداد رکوردها:</strong> 10 رکورد بازگشت داده شد
+            </pre>
+        </div>
+    </div>
+
+    <!-- نکات بهینه‌سازی -->
+    <div class="card shadow">
+        <div class="card-header bg-warning">
+            <h5 class="mb-0">
+                <i class="bi bi-lightbulb"></i> نکات بهینه‌سازی
+            </h5>
+        </div>
+        <div class="card-body">
+            <h6>چطور Query رو بهینه کنیم:</h6>
+            <ul>
+                <li>
+                    <strong>اگر Seq Scan زیاد داریم:</strong>
+                    باید Index اضافه کنیم (مثل idx_customer_orders)
+                </li>
+                <li>
+                    <strong>اگر Cost خیلی بالاست:</strong>
+                    شاید باید query رو بازنویسی کنیم یا از VIEW استفاده کنیم
+                </li>
+                <li>
+                    <strong>اگر Actual rows با Estimated rows خیلی فرق داره:</strong>
+                    باید ANALYZE بزنیم: <code>ANALYZE Orders;</code>
+                </li>
+                <li>
+                    <strong>اگر Sort خیلی وقت می‌گیره:</strong>
+                    می‌تونیم Index روی ستون مورد نظر بسازیم
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> بازگشت
+        </a>
+        <a asp-action="IndexComparison" class="btn btn-primary">
+            <i class="bi bi-arrow-right"></i> مقایسه با/بدون Index
+        </a>
+    </div>
+</div>

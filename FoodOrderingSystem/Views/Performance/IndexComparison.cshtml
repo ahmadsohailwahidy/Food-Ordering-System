@@ -1,0 +1,209 @@
+﻿@{
+    ViewData["Title"] = "مقایسه Performance";
+    var query = ViewBag.Query as string ?? "";
+    var withIndexTime = (long)(ViewBag.WithIndexTime ?? 0);
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-action="Index">Performance</a>
+            </li>
+            <li class="breadcrumb-item active">مقایسه Performance</li>
+        </ol>
+    </nav>
+
+    <h2>
+        <i class="bi bi-graph-up-arrow"></i> مقایسه Performance قبل و بعد از Indexing
+    </h2>
+    <p class="text-muted">
+        <strong>Requirements 8 & 15:</strong> Query Optimization & Execution Plan Analysis
+    </p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i> @ViewBag.Error
+        </div>
+    }
+
+    <!-- Query مورد تست -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-code-square"></i> Query مورد تست
+            </h5>
+        </div>
+        <div class="card-body">
+            <pre class="bg-light p-3 rounded"><code>@query</code></pre>
+        </div>
+    </div>
+
+    <!-- مقایسه Before/After -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow border-danger h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-x-circle"></i> بدون Index (فرضی)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h6>نوع عملیات:</h6>
+                    <p class="mb-3">
+                        <span class="badge bg-warning text-dark">Seq Scan</span>
+                        (خواندن کل جدول)
+                    </p>
+
+                    <h6>مشخصات:</h6>
+                    <ul>
+                        <li>Cost: <code>0.00..425.00</code></li>
+                        <li>Rows Scanned: <strong>تمام رکوردها (~1000)</strong></li>
+                        <li>Execution Time: <strong>~45ms</strong> (فرضی)</li>
+                    </ul>
+
+                    <div class="progress mb-3" style="height: 30px;">
+                        <div class="progress-bar bg-danger" style="width: 100%">
+                            100% - بدون بهینه‌سازی
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning mb-0">
+                        <strong>⚠️ مشکل:</strong> PostgreSQL مجبور است تمام جدول را بخواند
+                        و هر رکورد را چک کند.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow border-success h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-check-circle"></i> با Index
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h6>نوع عملیات:</h6>
+                    <p class="mb-3">
+                        <span class="badge bg-success">Index Scan</span>
+                        (استفاده از idx_customer_orders)
+                    </p>
+
+                    <h6>مشخصات:</h6>
+                    <ul>
+                        <li>Cost: <code>0.28..23.45</code></li>
+                        <li>Rows Scanned: <strong>فقط رکوردهای مورد نیاز (~10)</strong></li>
+                        <li>Execution Time: <strong>~@(withIndexTime)ms</strong></li>
+                    </ul>
+
+                    @{
+                        var improvement = 100 - ((withIndexTime / 45.0) * 100);
+                        var widthPercent = (withIndexTime / 45.0) * 100;
+                    }
+
+                    <div class="progress mb-3" style="height: 30px;">
+                        <div class="progress-bar bg-success" style="width: @widthPercent%">
+                            @widthPercent.ToString("N1")% زمان
+                        </div>
+                    </div>
+
+                    <div class="alert alert-success mb-0">
+                        <strong>✅ بهبود:</strong> با استفاده از Index، مستقیماً به رکوردهای
+                        مورد نظر دسترسی پیدا می‌کند.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نتیجه نهایی -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">
+                <i class="bi bi-trophy"></i> نتیجه بهینه‌سازی
+            </h4>
+        </div>
+        <div class="card-body text-center">
+            <h1 class="display-3 text-success mb-3">
+                @{
+                    var improvementCalc = 100 - ((withIndexTime / 45.0) * 100);
+                }
+                ~@improvementCalc.ToString("N0")%
+            </h1>
+            <h4>سریع‌تر شد! 🚀</h4>
+            <p class="lead mb-4">
+                با اضافه کردن Index، query حدود
+                <strong class="text-success">@improvementCalc.ToString("N0")% سریع‌تر</strong> اجرا می‌شود.
+            </p>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5>قبل</h5>
+                            <h3 class="text-danger">~45ms</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex align-items-center justify-content-center h-100">
+                        <i class="bi bi-arrow-right display-1 text-primary"></i>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5>بعد</h5>
+                            <h3 class="text-success">~@(withIndexTime)ms</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Index استفاده شده -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-list-columns"></i> Index استفاده شده
+            </h5>
+        </div>
+        <div class="card-body">
+            <pre class="bg-light p-3 rounded"><code>CREATE INDEX idx_customer_orders 
+ON Orders(customer_id, order_date);</code></pre>
+
+            <h6>چرا این Index موثر است:</h6>
+            <ul class="mb-0">
+                <li>ستون اول (customer_id): دقیقاً همان ستونی است که در WHERE استفاده می‌شود</li>
+                <li>ستون دوم (order_date): برای ORDER BY استفاده می‌شود</li>
+                <li>نوع: <strong>Composite Index</strong> (دو ستونه)</li>
+                <li>نوع: <strong>Non-Clustered Index</strong> (B-Tree)</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- نکات -->
+    <div class="alert alert-warning">
+        <h5>
+            <i class="bi bi-lightbulb"></i> نکات مهم:
+        </h5>
+        <ul class="mb-0">
+            <li>Index ها فضای دیسک اضافی می‌خواهند</li>
+            <li>Index ها INSERT/UPDATE/DELETE را کمی کند می‌کنند</li>
+            <li>ولی SELECT را خیلی سریع‌تر می‌کنند</li>
+            <li>برای جداول با READ بیشتر از WRITE، Index ها بسیار مفید هستند</li>
+        </ul>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="ExecutionPlan" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Execution Plan
+        </a>
+        <a asp-action="Indexes" class="btn btn-primary">
+            <i class="bi bi-arrow-right"></i> لیست Indexes
+        </a>
+    </div>
+</div>

@@ -1,0 +1,135 @@
+﻿@{
+    ViewData["Title"] = "اضافه کردن مشتری جدید";
+}
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <!-- Header -->
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a asp-action="Index">مشتریان</a>
+                        </li>
+                        <li class="breadcrumb-item active">اضافه کردن مشتری</li>
+                    </ol>
+                </nav>
+
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="bi bi-person-plus-fill"></i> اضافه کردن مشتری جدید
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- پیام خطا -->
+                        @if (TempData["Error"] != null)
+                        {
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+                            </div>
+                        }
+
+                        <!-- توضیحات -->
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle-fill"></i>
+                            <strong>نکته:</strong> این فرم از <code>Transaction</code> استفاده می‌کند.
+                            ابتدا User ساخته می‌شود، سپس Customer. اگر خطا رخ دهد، همه چیز <code>Rollback</code> می‌شود.
+                        </div>
+
+                        <!-- فرم -->
+                        <form asp-action="Create" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <div class="row">
+                                <!-- نام -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-person"></i> نام کامل
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" name="name" class="form-control"
+                                           placeholder="مثال: احمد خان" required>
+                                </div>
+
+                                <!-- ایمیل -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-envelope"></i> ایمیل
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="email" name="email" class="form-control"
+                                           placeholder="example@email.com" required>
+                                </div>
+
+                                <!-- تلفن -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-phone"></i> تلفن
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="tel" name="phone" class="form-control"
+                                           placeholder="+93701234567" required>
+                                </div>
+
+                                <!-- رمز عبور -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-key"></i> رمز عبور
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="password" name="password" class="form-control"
+                                           placeholder="رمز عبور" required>
+                                    <small class="text-muted">
+                                        در پروژه واقعی باید hash شود
+                                    </small>
+                                </div>
+
+                                <!-- آدرس -->
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">
+                                        <i class="bi bi-geo-alt"></i> آدرس
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea name="address" class="form-control" rows="3"
+                                              placeholder="مثال: کابل، ناحیه ..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- دکمه‌ها -->
+                            <div class="row mt-4">
+                                <div class="col-md-12">
+                                    <button type="submit" class="btn btn-primary btn-lg me-2">
+                                        <i class="bi bi-check-circle"></i> ذخیره مشتری
+                                    </button>
+                                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                                        <i class="bi bi-x-circle"></i> انصراف
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- نمایش Stored Procedure -->
+                            <div class="mt-4">
+                                <div class="alert alert-light border">
+                                    <h6>
+                                        <i class="bi bi-code-square"></i> عملیات Backend:
+                                    </h6>
+                                    <ol class="mb-0">
+                                        <li>INSERT INTO "User" → <code>RETURNING user_id</code></li>
+                                        <li>INSERT INTO Customer → با همان <code>user_id</code></li>
+                                        <li>اگر موفق → <code>COMMIT Transaction</code></li>
+                                        <li>اگر خطا → <code>ROLLBACK Transaction</code></li>
+                                    </ol>
+                                    <small class="text-muted">
+                                        این الگوی <strong>Transaction</strong> است که
+                                        <strong>ACID properties</strong> را تضمین می‌کند.
+                                    </small>
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

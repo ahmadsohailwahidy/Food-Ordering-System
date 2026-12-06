@@ -1,0 +1,183 @@
+﻿@using FoodOrderingSystem.Services
+@using static FoodOrderingSystem.Services.OrderService
+@model List<OrderListDto>
+
+@{
+    ViewData["Title"] = "مدیریت سفارشات";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h2>
+                <i class="bi bi-bag-check-fill"></i> مدیریت سفارشات
+            </h2>
+            <p class="text-muted">لیست تمام سفارشات سیستم</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <a asp-action="Create" class="btn btn-success btn-lg">
+                <i class="bi bi-plus-circle-fill"></i> ثبت سفارش جدید
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    <!-- آمار سریع -->
+    <div class="row mb-4">
+        @{
+            var totalOrders = Model.Count;
+            var pendingOrders = Model.Count(o => o.Status == "Pending" || o.Status == "Confirmed");
+            var deliveredOrders = Model.Count(o => o.Status == "Delivered");
+            var cancelledOrders = Model.Count(o => o.Status == "Cancelled");
+            var totalRevenue = Model.Where(o => o.Status == "Delivered").Sum(o => o.TotalAmount);
+        }
+
+        <div class="col-md-3">
+            <div class="card text-center shadow border-primary">
+                <div class="card-body">
+                    <h3 class="text-primary">@totalOrders</h3>
+                    <p class="mb-0">کل سفارشات</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow border-warning">
+                <div class="card-body">
+                    <h3 class="text-warning">@pendingOrders</h3>
+                    <p class="mb-0">در انتظار</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow border-success">
+                <div class="card-body">
+                    <h3 class="text-success">@deliveredOrders</h3>
+                    <p class="mb-0">تحویل شده</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow border-danger">
+                <div class="card-body">
+                    <h3 class="text-danger">@cancelledOrders</h3>
+                    <p class="mb-0">لغو شده</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول سفارشات -->
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-list"></i> لیست سفارشات
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Count == 0)
+            {
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> هیچ سفارشی ثبت نشده است.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>شماره</th>
+                                <th>تاریخ</th>
+                                <th>مشتری</th>
+                                <th>رستوران</th>
+                                <th>پیک</th>
+                                <th>مبلغ</th>
+                                <th>وضعیت</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model)
+                            {
+                                var statusBadge = order.Status switch
+                                {
+                                    "Delivered" => "bg-success",
+                                    "Cancelled" => "bg-danger",
+                                    "Delivering" => "bg-info",
+                                    "Pending" => "bg-warning text-dark",
+                                    _ => "bg-secondary"
+                                };
+
+                                <tr>
+                                    <td>
+                                        <strong>#@order.OrderId</strong>
+                                    </td>
+                                    <td>
+                                        <small>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</small>
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-person-fill"></i> @order.CustomerName
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-shop"></i> @order.RestaurantName
+                                    </td>
+                                    <td>
+                                        @if (string.IsNullOrEmpty(order.DeliveryPersonName))
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-bicycle"></i>
+                                            <small>@order.DeliveryPersonName</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">@order.TotalAmount.ToString("N2") AFN</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge @statusBadge">@order.Status</span>
+                                    </td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@order.OrderId"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye"></i> جزئیات
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-secondary">
+                                <th colspan="5">جمع کل تحویل شده:</th>
+                                <th colspan="3">@totalRevenue.ToString("N2") AFN</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

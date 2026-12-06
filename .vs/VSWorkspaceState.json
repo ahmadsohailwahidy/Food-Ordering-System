@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\FoodOrderingSystem",
+    "\\FoodOrderingSystem\\Properties",
+    "\\FoodOrderingSystem\\Services",
+    "\\FoodOrderingSystem\\Views",
+    "\\FoodOrderingSystem\\Views\\Customer",
+    "\\FoodOrderingSystem\\Views\\Dashboard",
+    "\\FoodOrderingSystem\\Views\\Home",
+    "\\FoodOrderingSystem\\Views\\Order",
+    "\\FoodOrderingSystem\\Views\\Performance"
+  ],
+  "SelectedNode": "\\FoodOrderingSystem\\FoodOrderingSystem.csproj",
+  "PreviewInSolutionExplorer": false
+}

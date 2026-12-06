@@ -1,0 +1,130 @@
+﻿@{
+    ViewData["Title"] = "Database Connection Test";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header @(ViewBag.Success ? "bg-success" : "bg-danger") text-white">
+                    <h3 class="mb-0">🔌 Database Connection Test</h3>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Success)
+                    {
+                        <div class="alert alert-success" role="alert">
+                            <h4 class="alert-heading">موفق! ✅</h4>
+                            <p>@ViewBag.Message</p>
+                            <hr>
+                            <p class="mb-0">اتصال به PostgreSQL با موفقیت برقرار شد.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            <h4 class="alert-heading">ناموفق! ❌</h4>
+                            <p>@ViewBag.Message</p>
+                            <hr>
+                            <p class="mb-0">
+                                <strong>راهنمایی:</strong>
+                                <ul>
+                                    <li>آیا PostgreSQL در حال اجراست؟</li>
+                                    <li>آیا دیتابیس FoodOrderingSystem ساخته شده؟</li>
+                                    <li>آیا username و password در appsettings.json درست است؟</li>
+                                </ul>
+                            </p>
+                        </div>
+                    }
+
+                    <div class="mt-4">
+                        <h5>اطلاعات اتصال:</h5>
+                        <ul>
+                            <li><strong>Host:</strong> localhost</li>
+                            <li><strong>Port:</strong> 5432</li>
+                            <li><strong>Database:</strong> FoodOrderingSystem</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+**ذخیره کن:** `Ctrl + S`
+
+---
+
+### **قدم 8: اجرای پروژه 🚀**
+
+1. **مطمئن شو PostgreSQL در حال اجراست:**
+   - باز کن pgAdmin
+   - ببین سرور متصل هست
+
+2. **اجرای پروژه در Visual Studio:**
+   - روی دکمه **▶ Start** کلیک کن (یا `F5` بزن)
+   - یا بالای صفحه: **Debug** → **Start Debugging**
+
+3. **مرورگر باز میشه:**
+   - آدرس: `https://localhost:5001` یا `https://localhost:7xxx`
+   - صفحه خانه رو می‌بینی
+
+4. **رفتن به صفحه تست:**
+   - در address bar مرورگر، آدرس رو تغییر بده به:
+```
+   https://localhost:XXXX/Test
+```
+   (XXXX همون پورتی که باز شده)
+
+5. **باید ببینی:**
+   - 🟢 اگر موفق: پیام سبز با تعداد کاربران
+   - 🔴 اگر ناموفق: پیام قرمز با خطا
+
+---
+
+## ✅ چک لیست مرحله 1:
+
+- ✅ Visual Studio نصب شد
+- ✅ پروژه ASP.NET Core MVC ساخته شد
+- ✅ Package های Npgsql نصب شدند
+- ✅ Connection String اضافه شد
+- ✅ TestController ساخته شد
+- ✅ صفحه تست کار کرد
+
+---
+
+## 📸 اسکرین شات های مورد انتظار:
+
+### 1️⃣ اگر موفق باشه:
+```
+┌────────────────────────────────────────┐
+│ 🔌 Database Connection Test           │
+│ ───────────────────────────────────── │
+│                                        │
+│  موفق! ✅                              │
+│  ✅ اتصال موفق! تعداد کاربران: 6     │
+│                                        │
+│  اتصال به PostgreSQL با موفقیت برقرار│
+│  شد.                                   │
+│                                        │
+│  اطلاعات اتصال:                       │
+│  • Host: localhost                     │
+│  • Port: 5432                          │
+│  • Database: FoodOrderingSystem        │
+└────────────────────────────────────────┘
+```
+
+### 2️⃣ اگر ناموفق باشه:
+```
+┌────────────────────────────────────────┐
+│ 🔌 Database Connection Test           │
+│ ───────────────────────────────────── │
+│                                        │
+│  ناموفق! ❌                            │
+│  ❌ خطا در اتصال: ...                 │
+│                                        │
+│  راهنمایی:                            │
+│  • آیا PostgreSQL در حال اجراست؟     │
+│  • آیا دیتابیس ساخته شده؟            │
+│  • آیا password درست است؟            │
+└────────────────────────────────────────┘

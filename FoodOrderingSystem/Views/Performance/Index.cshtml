@@ -1,0 +1,132 @@
+﻿@{
+    ViewData["Title"] = "تحلیل Performance";
+}
+
+<div class="container mt-4">
+    <h2>
+        <i class="bi bi-speedometer"></i> تحلیل Performance و بهینه‌سازی
+    </h2>
+    <p class="text-muted">Requirements 7, 8, 14, 15</p>
+
+    <div class="row mt-4">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-diagram-3"></i> Execution Plan
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>مشاهده و تحلیل Execution Plan یک query</p>
+                    <ul>
+                        <li>نمایش Query Plan</li>
+                        <li>Cost Analysis</li>
+                        <li>Row Estimates</li>
+                        <li>توضیح مراحل اجرا</li>
+                    </ul>
+                    <a asp-action="ExecutionPlan" class="btn btn-primary">
+                        <i class="bi bi-eye"></i> مشاهده Execution Plan
+                    </a>
+                    <br>
+                    <small class="text-muted mt-2 d-block">
+                        <strong>Requirement 7:</strong> Execution Plan Explanation
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-graph-up-arrow"></i> مقایسه با/بدون Index
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>مقایسه Performance قبل و بعد از Indexing</p>
+                    <ul>
+                        <li>Execution Time Comparison</li>
+                        <li>Cost Comparison</li>
+                        <li>Index Effectiveness</li>
+                        <li>Performance Improvement</li>
+                    </ul>
+                    <a asp-action="IndexComparison" class="btn btn-success">
+                        <i class="bi bi-bar-chart"></i> مشاهده مقایسه
+                    </a>
+                    <br>
+                    <small class="text-muted mt-2 d-block">
+                        <strong>Requirement 8 & 15:</strong> Query Optimization & Analysis
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-columns"></i> لیست Indexes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>مشاهده تمام Indexes تعریف شده</p>
+                    <ul>
+                        <li>Clustered Indexes</li>
+                        <li>Non-Clustered Indexes</li>
+                        <li>Unique Indexes</li>
+                        <li>Composite Indexes</li>
+                    </ul>
+                    <a asp-action="Indexes" class="btn btn-warning">
+                        <i class="bi bi-list"></i> مشاهده Indexes
+                    </a>
+                    <br>
+                    <small class="text-muted mt-2 d-block">
+                        <strong>Requirement 14:</strong> Index Types
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pie-chart"></i> آمار استفاده از Indexes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>مشاهده آمار واقعی استفاده از هر Index</p>
+                    <ul>
+                        <li>Index Scan Count</li>
+                        <li>Tuples Read/Fetched</li>
+                        <li>Index Efficiency</li>
+                        <li>Unused Indexes</li>
+                    </ul>
+                    <a asp-action="IndexUsage" class="btn btn-info">
+                        <i class="bi bi-graph-up"></i> مشاهده آمار
+                    </a>
+                    <br>
+                    <small class="text-muted mt-2 d-block">
+                        PostgreSQL Statistics
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-light border mt-4">
+        <h5>
+            <i class="bi bi-info-circle"></i> درباره این بخش
+        </h5>
+        <p class="mb-0">
+            این بخش برای تکمیل Requirements مربوط به Performance Analysis و Optimization است.
+            در اینجا می‌توانید:
+        </p>
+        <ul>
+            <li>Execution Plan ها را ببینید و بفهمید PostgreSQL چطور query ها را اجرا می‌کند</li>
+            <li>تأثیر Indexes را بر روی Performance ببینید</li>
+            <li>تمام Index های تعریف شده را مشاهده کنید</li>
+            <li>آمار واقعی استفاده از Index ها را ببینید</li>
+        </ul>
+    </div>
+</div>

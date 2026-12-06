@@ -1,0 +1,135 @@
+﻿@model FoodOrderingSystem.Models.Restaurant
+
+@{
+    ViewData["Title"] = "جزئیات رستوران";
+    var foods = ViewBag.Foods as List<FoodOrderingSystem.Models.FoodItem> ?? new List<FoodOrderingSystem.Models.FoodItem>();
+    var isAvailable = (bool)ViewBag.IsAvailable;
+    var avgRating = (decimal)ViewBag.AvgRating;
+}
+
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-action="Index">رستوران‌ها</a>
+            </li>
+            <li class="breadcrumb-item active">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <!-- اطلاعات رستوران -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">
+                <i class="bi bi-shop-window"></i> @Model.Name
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p>
+                        <i class="bi bi-geo-alt-fill text-danger"></i>
+                        <strong>آدرس:</strong> @Model.Address
+                    </p>
+                    <p>
+                        <i class="bi bi-telephone-fill text-success"></i>
+                        <strong>تلفن:</strong> @Model.Phone
+                    </p>
+                    <p>
+                        <i class="bi bi-tag-fill text-primary"></i>
+                        <strong>نوع غذا:</strong> @Model.CuisineType
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <div class="alert alert-info">
+                        <h5>
+                            <i class="bi bi-cpu"></i> Stored Functions
+                        </h5>
+                        <p class="mb-2">
+                            <strong>وضعیت:</strong>
+                            @if (isAvailable)
+                            {
+                                <span class="badge bg-success">✓ باز است</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">✗ بسته است</span>
+                            }
+                            <br>
+                            <code>fn_IsRestaurantAvailable(@Model.RestaurantId)</code>
+                        </p>
+                        <p class="mb-0">
+                            <strong>میانگین امتیاز:</strong>
+                            <span class="badge bg-warning text-dark">⭐ @avgRating.ToString("N2")</span>
+                            <br>
+                            <code>fn_GetRestaurantAvgRating(@Model.RestaurantId)</code>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- منوی غذاها -->
+    <div class="card shadow">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">
+                <i class="bi bi-list-ul"></i> منوی غذاها
+                <span class="badge bg-light text-dark">@foods.Count آیتم</span>
+            </h4>
+            <small>
+                Query: σ(restaurant_id = @Model.RestaurantId)(Restaurant ⨝ Menu ⨝ FoodItem)
+            </small>
+        </div>
+        <div class="card-body">
+            @if (foods.Count == 0)
+            {
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i> هنوز غذایی اضافه نشده است.
+                </div>
+            }
+            else
+            {
+                <div class="row">
+                    @foreach (var food in foods)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">@food.Name</h5>
+                                    <p class="card-text">
+                                        <small class="text-muted">@food.Description</small>
+                                    </p>
+                                    <p class="mb-2">
+                                        <strong class="text-success">@food.Price AFN</strong>
+                                    </p>
+                                    <p class="mb-2">
+                                        <i class="bi bi-clock"></i>
+                                        <small>زمان آماده‌سازی: @food.PreparationTime دقیقه</small>
+                                    </p>
+                                    <p class="mb-0">
+                                        @if (food.IsAvailable && food.StockQuantity > 0)
+                                        {
+                                            <span class="badge bg-success">✓ موجود (@food.StockQuantity)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">✗ ناموجود</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> بازگشت به لیست
+        </a>
+    </div>
+</div>

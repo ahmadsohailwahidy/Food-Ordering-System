@@ -1,0 +1,155 @@
+﻿@model List<dynamic>
+
+@{
+    ViewData["Title"] = "آمار استفاده از Indexes";
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-action="Index">Performance</a>
+            </li>
+            <li class="breadcrumb-item active">آمار استفاده از Indexes</li>
+        </ol>
+    </nav>
+
+    <h2>
+        <i class="bi bi-pie-chart"></i> آمار واقعی استفاده از Indexes
+    </h2>
+    <p class="text-muted">
+        داده‌های واقعی از <code>pg_stat_user_indexes</code>
+    </p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i> @ViewBag.Error
+        </div>
+    }
+
+    <!-- توضیحات -->
+    <div class="alert alert-info">
+        <h5>
+            <i class="bi bi-info-circle"></i> درباره این آمار:
+        </h5>
+        <ul class="mb-0">
+            <li><strong>idx_scan:</strong> تعداد دفعاتی که از این Index استفاده شده</li>
+            <li><strong>idx_tup_read:</strong> تعداد رکوردهایی که از Index خوانده شده</li>
+            <li><strong>idx_tup_fetch:</strong> تعداد رکوردهای واقعی بازگشتی</li>
+            <li>اگر idx_scan = 0 باشد → Index استفاده نمی‌شود (شاید بتوان حذف کرد)</li>
+        </ul>
+    </div>
+
+    <!-- جدول آمار -->
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-graph-up"></i> آمار استفاده
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Count == 0)
+            {
+                <div class="alert alert-warning">
+                    هیچ آماری یافت نشد.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>جدول</th>
+                                <th>Index</th>
+                                <th>تعداد Scan</th>
+                                <th>Tuples Read</th>
+                                <th>Tuples Fetched</th>
+                                <th>وضعیت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var stat in Model)
+                            {
+                                var scanCount = (long)stat.number_of_scans;
+                                var statusBadge = scanCount > 10 ? "bg-success" :
+                                scanCount > 0 ? "bg-warning text-dark" : "bg-danger";
+                                var statusText = scanCount > 10 ? "✓ فعال" :
+                                scanCount > 0 ? "⚠ کم استفاده" : "✗ بدون استفاده";
+
+                                <tr>
+                                    <td>
+                                        <i class="bi bi-table"></i> @stat.tablename
+                                    </td>
+                                    <td>
+                                        <code>@stat.indexname</code>
+                                    </td>
+                                    <td>
+                                        <strong>@scanCount</strong>
+                                        @if (scanCount > 0)
+                                        {
+                                            <div class="progress" style="height: 10px; width: 100px;">
+                                                <div class="progress-bar bg-success"
+                                                     style="width: @Math.Min(scanCount * 10, 100)%"></div>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>@stat.tuples_read</td>
+                                    <td>@stat.tuples_fetched</td>
+                                    <td>
+                                        <span class="badge @statusBadge">@statusText</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- نکات -->
+    <div class="card shadow mt-4">
+        <div class="card-header bg-warning">
+            <h5 class="mb-0">
+                <i class="bi bi-lightbulb"></i> نکات بهینه‌سازی
+            </h5>
+        </div>
+        <div class="card-body">
+            <h6>چطور از این آمار استفاده کنیم:</h6>
+            <ol>
+                <li>
+                    <strong>Indexes با استفاده بالا (idx_scan > 100):</strong>
+                    <br>این Index ها خیلی مفید هستند، حتماً نگه‌شان دارید!
+                </li>
+                <li>
+                    <strong>Indexes با استفاده کم (idx_scan < 10):</strong>
+                    <br>شاید نیازی به این Index نباشد، یا query ها بهینه نیستند.
+                </li>
+                <li>
+                    <strong>Indexes بدون استفاده (idx_scan = 0):</strong>
+                    <br>می‌توانید حذف‌شان کنید تا فضا آزاد شود و INSERT/UPDATE سریع‌تر شوند.
+                </li>
+                <li>
+                    <strong>نسبت Read/Fetch:</strong>
+                    <br>اگر tuples_read خیلی بیشتر از tuples_fetched باشد، Index کارایی خوبی ندارد.
+                </li>
+            </ol>
+
+            <div class="alert alert-light border mt-3">
+                <strong>💡 نکته:</strong> برای Reset کردن آمار:
+                <pre class="mb-0"><code>SELECT pg_stat_reset();</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Indexes" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> لیست Indexes
+        </a>
+        <a asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-house"></i> صفحه اصلی Performance
+        </a>
+    </div>
+</div>

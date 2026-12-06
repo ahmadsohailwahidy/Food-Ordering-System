@@ -1,0 +1,144 @@
+﻿@model FoodOrderingSystem.Models.ViewModels.CustomerViewModel
+
+@{
+    ViewData["Title"] = "جزئیات مشتری";
+}
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">مشتریان</a>
+                    </li>
+                    <li class="breadcrumb-item active">جزئیات مشتری</li>
+                </ol>
+            </nav>
+            <h2>
+                <i class="bi bi-person-circle"></i> جزئیات مشتری
+            </h2>
+        </div>
+    </div>
+
+    <!-- پیام‌ها -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- اطلاعات اصلی -->
+        <div class="col-md-4">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-badge"></i> اطلاعات شخصی
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-person-circle" style="font-size: 80px; color: #0d6efd;"></i>
+                    </div>
+                    <h4>@Model.Name</h4>
+                    <p class="text-muted">شناسه: #@Model.UserId</p>
+
+                    <hr>
+
+                    <div class="text-start">
+                        <p>
+                            <i class="bi bi-envelope-fill text-primary"></i>
+                            <strong>ایمیل:</strong><br>
+                            <small>@Model.Email</small>
+                        </p>
+                        <p>
+                            <i class="bi bi-phone-fill text-success"></i>
+                            <strong>تلفن:</strong><br>
+                            <small>@Model.Phone</small>
+                        </p>
+                        <p>
+                            <i class="bi bi-geo-alt-fill text-danger"></i>
+                            <strong>آدرس:</strong><br>
+                            <small>@Model.Address</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- آمار -->
+        <div class="col-md-8">
+            <!-- کارت‌های آماری -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card text-center border-warning shadow-sm">
+                        <div class="card-body">
+                            <i class="bi bi-trophy-fill text-warning" style="font-size: 40px;"></i>
+                            <h3 class="mt-2">@Model.LoyaltyPoints</h3>
+                            <p class="text-muted mb-0">امتیاز وفاداری</p>
+                            <small class="text-muted">
+                                <code>fn_GetCustomerLoyaltyPoints</code>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center border-info shadow-sm">
+                        <div class="card-body">
+                            <i class="bi bi-bag-check-fill text-info" style="font-size: 40px;"></i>
+                            <h3 class="mt-2">@Model.TotalOrders</h3>
+                            <p class="text-muted mb-0">تعداد سفارشات</p>
+                            <small class="text-muted">
+                                <code>fn_CountCustomerOrders</code>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center border-success shadow-sm">
+                        <div class="card-body">
+                            <i class="bi bi-cash-stack text-success" style="font-size: 40px;"></i>
+                            <h3 class="mt-2">@Model.TotalSpent.ToString("N0")</h3>
+                            <p class="text-muted mb-0">مجموع خرید (AFN)</p>
+                            <small class="text-muted">
+                                Query با Aggregation
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- دکمه‌های عملیات -->
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-gear-fill"></i> عملیات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="#" class="btn btn-outline-primary btn-lg disabled">
+                            <i class="bi bi-pencil-square"></i> ویرایش اطلاعات
+                            <small class="text-muted">(بزودی)</small>
+                        </a>
+                        <a href="#" class="btn btn-outline-success btn-lg disabled">
+                            <i class="bi bi-plus-circle"></i> ثبت سفارش جدید
+                            <small class="text-muted">(بزودی)</small>
+                        </a>
+                        <a href="#" class="btn btn-outline-info btn-lg disabled">
+                            <i class="bi bi-list-ul"></i> مشاهده تاریخچه سفارشات
+                            <small class="text-muted">(بزودی)</small>
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> بازگشت به لیست
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

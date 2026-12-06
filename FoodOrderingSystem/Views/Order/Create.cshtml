@@ -1,0 +1,321 @@
+﻿@{
+    ViewData["Title"] = "ثبت سفارش جدید";
+    var customers = ViewBag.Customers as List<FoodOrderingSystem.Models.ViewModels.CustomerViewModel> ?? new();
+    var restaurants = ViewBag.Restaurants as List<FoodOrderingSystem.Models.Restaurant> ?? new();
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">سفارشات</a>
+                    </li>
+                    <li class="breadcrumb-item active">ثبت سفارش جدید</li>
+                </ol>
+            </nav>
+
+            <!-- هدر -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-plus-circle-fill"></i> ثبت سفارش جدید
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- توضیحات -->
+                    <div class="alert alert-info">
+                        <h5>
+                            <i class="bi bi-info-circle"></i> این فرم از Stored Procedure استفاده می‌کند
+                        </h5>
+                        <p class="mb-0">
+                            <strong>Requirement 9 & 13:</strong> اجرای
+                            <code>sp_PlaceOrder</code> با Transaction (ACID)
+                        </p>
+                        <hr>
+                        <small>
+                            <strong>عملیات خودکار:</strong>
+                            <ul class="mb-0">
+                                <li>✅ INSERT سفارش</li>
+                                <li>✅ INSERT آیتم‌های سفارش</li>
+                                <li>✅ UPDATE موجودی غذاها</li>
+                                <li>✅ محاسبه مبلغ کل</li>
+                                <li>✅ اگر خطا رخ دهد: ROLLBACK</li>
+                            </ul>
+                        </small>
+                    </div>
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+                        </div>
+                    }
+
+                    <!-- فرم -->
+                    <form asp-action="Create" method="post" id="orderForm">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <!-- انتخاب مشتری -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-person-fill"></i> مشتری
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <select name="customerId" id="customerId" class="form-select" required>
+                                    <option value="">-- انتخاب کنید --</option>
+                                    @foreach (var customer in customers)
+                                    {
+                                        <option value="@customer.UserId">
+                                            @customer.Name (@customer.Email)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- انتخاب رستوران -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-shop"></i> رستوران
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <select name="restaurantId" id="restaurantId" class="form-select" required>
+                                    <option value="">-- انتخاب کنید --</option>
+                                    @foreach (var restaurant in restaurants)
+                                    {
+                                        <option value="@restaurant.RestaurantId">
+                                            @restaurant.Name (@restaurant.CuisineType)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- آدرس تحویل -->
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-geo-alt-fill"></i> آدرس تحویل
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <textarea name="deliveryAddress" class="form-control" rows="2"
+                                          placeholder="مثال: کابل، ناحیه 10، خیابان 5" required></textarea>
+                            </div>
+                        </div>
+
+                        <!-- لیست غذاها -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-basket"></i> انتخاب غذاها
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="foodItemsList">
+                                    <p class="text-muted">
+                                        لطفاً ابتدا رستوران را انتخاب کنید...
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- خلاصه سفارش -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-receipt"></i> خلاصه سفارش
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-sm" id="orderSummary">
+                                    <tbody id="summaryItems">
+                                        <tr>
+                                            <td colspan="3" class="text-muted text-center">
+                                                هیچ غذایی انتخاب نشده است
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="table-secondary">
+                                            <th colspan="2">جمع کل:</th>
+                                            <th id="orderTotal">0.00 AFN</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Hidden field for items JSON -->
+                        <input type="hidden" name="itemsJson" id="itemsJson" />
+
+                        <!-- دکمه‌ها -->
+                        <div class="row">
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-success btn-lg me-2">
+                                    <i class="bi bi-check-circle"></i> ثبت سفارش
+                                    <br><small>(اجرای sp_PlaceOrder)</small>
+                                </button>
+                                <a asp-action="Index" class="btn btn-secondary btn-lg">
+                                    <i class="bi bi-x-circle"></i> انصراف
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedItems = [];
+
+        // وقتی رستوران تغییر کرد
+        $('#restaurantId').change(function() {
+            const restaurantId = $(this).val();
+
+            if (!restaurantId) {
+                $('#foodItemsList').html('<p class="text-muted">لطفاً رستوران را انتخاب کنید...</p>');
+                return;
+            }
+
+            // دریافت غذاهای رستوران با AJAX
+            $.get('/Order/GetFoodItems?restaurantId=' + restaurantId, function(foods) {
+                if (foods.length === 0) {
+                    $('#foodItemsList').html('<div class="alert alert-warning">این رستوران هنوز غذایی اضافه نکرده است.</div>');
+                    return;
+                }
+
+                let html = '<div class="row">';
+
+                foods.forEach(function(food) {
+                    const available = food.isAvailable && food.stockQuantity > 0;
+
+                    html += `
+                        <div class="col-md-6 mb-3">
+                            <div class="card ${available ? '' : 'opacity-50'}">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6>${food.name}</h6>
+                                            <p class="text-muted mb-1"><small>${food.description || ''}</small></p>
+                                            <p class="mb-0">
+                                                <strong class="text-success">${food.price.toFixed(2)} AFN</strong>
+                                            </p>
+                                            <small class="text-muted">موجودی: ${food.stockQuantity}</small>
+                                        </div>
+                                        <div>
+                                            ${available ? `
+                                                <div class="form-check">
+                                                    <input class="form-check-input food-checkbox"
+                                                           type="checkbox"
+                                                           data-id="${food.foodId}"
+                                                           data-name="${food.name}"
+                                                           data-price="${food.price}">
+                                                </div>
+                                                <input type="number"
+                                                       class="form-control form-control-sm mt-2 quantity-input"
+                                                       data-id="${food.foodId}"
+                                                       min="1"
+                                                       max="${food.stockQuantity}"
+                                                       value="1"
+                                                       style="width: 70px;">
+                                            ` : '<span class="badge bg-danger">ناموجود</span>'}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                $('#foodItemsList').html(html);
+
+                // Event handlers
+                $('.food-checkbox, .quantity-input').on('change', updateOrderSummary);
+            });
+        });
+
+        // به‌روزرسانی خلاصه سفارش
+        function updateOrderSummary() {
+            selectedItems = [];
+            let total = 0;
+            let summaryHtml = '';
+
+            $('.food-checkbox:checked').each(function() {
+                const checkbox = $(this);
+                const foodId = checkbox.data('id');
+                const name = checkbox.data('name');
+                const price = parseFloat(checkbox.data('price'));
+                const quantity = parseInt($('.quantity-input[data-id="' + foodId + '"]').val()) || 1;
+                const subtotal = price * quantity;
+
+                selectedItems.push({
+                    FoodId: foodId,
+                    Quantity: quantity
+                });
+
+                summaryHtml += `
+                    <tr>
+                        <td>${name}</td>
+                        <td>${quantity} × ${price.toFixed(2)}</td>
+                        <td><strong>${subtotal.toFixed(2)} AFN</strong></td>
+                    </tr>
+                `;
+
+                total += subtotal;
+            });
+
+            if (selectedItems.length === 0) {
+                summaryHtml = `
+                    <tr>
+                        <td colspan="3" class="text-muted text-center">
+                            هیچ غذایی انتخاب نشده است
+                        </td>
+                    </tr>
+                `;
+            }
+
+            $('#summaryItems').html(summaryHtml);
+            $('#orderTotal').text(total.toFixed(2) + ' AFN');
+            $('#itemsJson').val(JSON.stringify(selectedItems));
+        }
+
+                // Validation قبل از submit
+        $('#orderForm').submit(function(e) {
+            // بررسی انتخاب مشتری
+            if (!$('#customerId').val()) {
+                e.preventDefault();
+                alert('لطفاً مشتری را انتخاب کنید!');
+                return false;
+            }
+
+            // بررسی انتخاب رستوران
+            if (!$('#restaurantId').val()) {
+                e.preventDefault();
+                alert('لطفاً رستوران را انتخاب کنید!');
+                return false;
+            }
+
+            // بررسی آدرس
+            if (!$('textarea[name="deliveryAddress"]').val().trim()) {
+                e.preventDefault();
+                alert('لطفاً آدرس تحویل را وارد کنید!');
+                return false;
+            }
+
+            // بررسی انتخاب غذا
+            if (selectedItems.length === 0) {
+                e.preventDefault();
+                alert('لطفاً حداقل یک غذا انتخاب کنید!');
+                return false;
+            }
+
+            // همه چیز OK است
+            return true;
+        });
+    </script>
+}

@@ -1,0 +1,246 @@
+﻿@model List<FoodOrderingSystem.Controllers.IndexInfo>
+
+@{
+    ViewData["Title"] = "لیست Indexes";
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-action="Index">Performance</a>
+            </li>
+            <li class="breadcrumb-item active">لیست Indexes</li>
+        </ol>
+    </nav>
+
+    <h2>
+        <i class="bi bi-list-columns"></i> لیست تمام Indexes
+    </h2>
+    <p class="text-muted">
+        <strong>Requirement 14:</strong> انواع Indexes (Clustered, Non-Clustered, Unique, Composite)
+    </p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i> @ViewBag.Error
+        </div>
+    }
+
+    <!-- توضیحات انواع Index -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary h-100">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-key"></i> Clustered Index
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-0">
+                        <strong>تعریف:</strong> داده‌ها طبق این Index فیزیکی مرتب می‌شوند.<br>
+                        <strong>مثال:</strong> Primary Keys<br>
+                        <strong>تعداد:</strong> فقط یکی در هر جدول
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-success h-100">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-list"></i> Non-Clustered
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-0">
+                        <strong>تعریف:</strong> یک ساختار جداگانه که به داده‌ها اشاره می‌کند.<br>
+                        <strong>مثال:</strong> idx_customer_orders<br>
+                        <strong>تعداد:</strong> می‌توان چندین تا داشت
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-warning h-100">
+                <div class="card-header bg-warning">
+                    <h6 class="mb-0">
+                        <i class="bi bi-check-circle"></i> Unique Index
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-0">
+                        <strong>تعریف:</strong> تضمین می‌کند مقادیر تکراری نباشند.<br>
+                        <strong>مثال:</strong> idx_unique_email<br>
+                        <strong>استفاده:</strong> برای ستون‌های یکتا
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-info h-100">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-layers"></i> Composite Index
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-0">
+                        <strong>تعریف:</strong> Index روی چند ستون.<br>
+                        <strong>مثال:</strong> (customer_id, order_date)<br>
+                        <strong>استفاده:</strong> برای queryهای ترکیبی
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول Indexes -->
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-table"></i> Indexes تعریف شده در دیتابیس
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Count == 0)
+            {
+                <div class="alert alert-warning">
+                    هیچ Index سفارشی یافت نشد.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 20%">جدول</th>
+                                <th style="width: 25%">نام Index</th>
+                                <th>تعریف</th>
+                                <th style="width: 15%">نوع</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var index in Model)
+                            {
+                                var indexType = "";
+                                var badgeClass = "bg-secondary";
+
+                                if (index.IndexName.Contains("_pkey"))
+                                {
+                                    indexType = "Clustered (PK)";
+                                    badgeClass = "bg-primary";
+                                }
+                                else if (index.IndexDef.Contains("UNIQUE"))
+                                {
+                                    indexType = "Unique";
+                                    badgeClass = "bg-warning text-dark";
+                                }
+                                else if (index.IndexDef.Split(',').Length > 1)
+                                {
+                                    indexType = "Composite";
+                                    badgeClass = "bg-info";
+                                }
+                                else
+                                {
+                                    indexType = "Non-Clustered";
+                                    badgeClass = "bg-success";
+                                }
+
+                                <tr>
+                                    <td>
+                                        <i class="bi bi-table"></i>
+                                        <strong>@index.TableName</strong>
+                                    </td>
+                                    <td>
+                                        <code>@index.IndexName</code>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@index.IndexDef</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge @badgeClass">@indexType</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-light border mt-3">
+                    <strong>تعداد کل Indexes:</strong> @Model.Count
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Indexes موجود در پروژه -->
+    <div class="card shadow mt-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-check-circle"></i> Indexes سفارشی در پروژه
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>1️⃣ idx_customer_orders</h6>
+                    <pre class="bg-light p-2 rounded"><code>CREATE INDEX idx_customer_orders 
+ON Orders(customer_id, order_date);</code></pre>
+                    <ul class="small">
+                        <li><strong>نوع:</strong> Non-Clustered, Composite</li>
+                        <li><strong>هدف:</strong> سریع کردن جستجوی سفارشات مشتری</li>
+                        <li><strong>ستون‌ها:</strong> customer_id, order_date</li>
+                    </ul>
+                </div>
+
+                <div class="col-md-6">
+                    <h6>2️⃣ idx_restaurant_date</h6>
+                    <pre class="bg-light p-2 rounded"><code>CREATE INDEX idx_restaurant_date 
+ON Orders(restaurant_id, order_date, status);</code></pre>
+                    <ul class="small">
+                        <li><strong>نوع:</strong> Non-Clustered, Composite</li>
+                        <li><strong>هدف:</strong> گزارشات رستوران</li>
+                        <li><strong>ستون‌ها:</strong> restaurant_id, order_date, status</li>
+                    </ul>
+                </div>
+
+                <div class="col-md-6">
+                    <h6>3️⃣ idx_unique_email</h6>
+                    <pre class="bg-light p-2 rounded"><code>CREATE UNIQUE INDEX idx_unique_email 
+ON "User"(email);</code></pre>
+                    <ul class="small">
+                        <li><strong>نوع:</strong> Unique Index</li>
+                        <li><strong>هدف:</strong> جلوگیری از ایمیل تکراری</li>
+                        <li><strong>ستون:</strong> email</li>
+                    </ul>
+                </div>
+
+                <div class="col-md-6">
+                    <h6>4️⃣ idx_delivery_availability</h6>
+                    <pre class="bg-light p-2 rounded"><code>CREATE INDEX idx_delivery_availability 
+ON DeliveryPerson(availability_status, rating);</code></pre>
+                    <ul class="small">
+                        <li><strong>نوع:</strong> Non-Clustered, Composite</li>
+                        <li><strong>هدف:</strong> پیدا کردن پیک آزاد</li>
+                        <li><strong>ستون‌ها:</strong> availability_status, rating</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="IndexComparison" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> مقایسه Performance
+        </a>
+        <a asp-action="IndexUsage" class="btn btn-primary">
+            <i class="bi bi-arrow-right"></i> آمار استفاده
+        </a>
+    </div>
+</div>

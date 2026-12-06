@@ -1,0 +1,159 @@
+﻿@model List<FoodOrderingSystem.Models.ViewModels.CustomerViewModel>
+
+@{
+    ViewData["Title"] = "لیست مشتریان";
+}
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h2>
+                <i class="bi bi-people-fill"></i> مدیریت مشتریان
+            </h2>
+            <p class="text-muted">لیست تمام مشتریان سیستم</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <a asp-action="Create" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle"></i> اضافه کردن مشتری جدید
+            </a>
+        </div>
+    </div>
+
+    <!-- نمایش پیام‌های موفقیت/خطا -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle-fill"></i> @ViewBag.Error
+        </div>
+    }
+
+    <!-- آمار کلی -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <h3 class="text-primary">@Model.Count</h3>
+                    <p class="text-muted mb-0">تعداد کل مشتریان</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <h3 class="text-success">@Model.Sum(c => c.TotalOrders)</h3>
+                    <p class="text-muted mb-0">تعداد کل سفارشات</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center border-warning">
+                <div class="card-body">
+                    <h3 class="text-warning">@Model.Sum(c => c.TotalSpent).ToString("N0") AFN</h3>
+                    <p class="text-muted mb-0">مجموع فروش</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول مشتریان -->
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">
+                <i class="bi bi-table"></i> لیست مشتریان
+            </h4>
+        </div>
+        <div class="card-body">
+            @if (Model.Count == 0)
+            {
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> هیچ مشتری‌ای ثبت نشده است.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-light">
+                            <tr>
+                                <th>شناسه</th>
+                                <th>نام</th>
+                                <th>ایمیل</th>
+                                <th>تلفن</th>
+                                <th>آدرس</th>
+                                <th>امتیاز</th>
+                                <th>تعداد سفارش</th>
+                                <th>مجموع خرید</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var customer in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-secondary">#@customer.UserId</span>
+                                    </td>
+                                    <td>
+                                        <strong>@customer.Name</strong>
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-envelope"></i> @customer.Email
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-phone"></i> @customer.Phone
+                                    </td>
+                                    <td>
+                                        <small>@customer.Address</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            🏆 @customer.LoyaltyPoints
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@customer.TotalOrders</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">@customer.TotalSpent.ToString("N2") AFN</strong>
+                                    </td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@customer.UserId"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye"></i> جزئیات
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 5000);
+    </script>
+}
